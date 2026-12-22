@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#211713">
+    <title>Our Time Together</title>
+  </head>
+  <body>
+    <main id="desk" aria-label="โต๊ะไม้และโคมไฟ">
+      <div id="viewport"></div>
+      <div id="object-controls"></div>
+      <section id="memory-panel" tabindex="-1" hidden></section>
+      <div id="memory-controls" hidden>
+        <div id="memory-actions"></div>
+      </div>
+      <button id="start" type="button" hidden></button>
+      <p id="orientation" role="status" hidden></p>
+      <p id="introduction" role="status"></p>
+      <p id="projector-hint" role="status" hidden></p>
+      <p id="memory-tip" role="status" hidden></p>
+      <p id="finale-alert" hidden></p>
+      <div id="projection-layer"></div>
+      <div id="ending-screen" lang="en" aria-hidden="true" hidden>
+        <h1></h1>
+        <p></p>
+      </div>
+      <section id="loader" class="entry-overlay" hidden aria-label="กำลังเตรียมเรื่องราว">
+        <p>กำลังเตรียมเรื่องราว...</p>
+        <output id="load-percent" aria-live="polite">0%</output>
+        <button id="retry-load" type="button" hidden>ลองอีกครั้ง</button>
+      </section>
+      <p id="scene-load" role="status" hidden></p>
+      <div id="settings" lang="en" hidden>
+        <div id="settings-panel" aria-label="Settings" hidden>
+          <label for="quality">Graphics Quality</label>
+          <select id="quality">
+            <option value="auto">Auto</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <div class="volume-label">
+            <label for="volume">Volume</label>
+            <output id="volume-level" for="volume">50%</output>
+          </div>
+          <input type="range" id="volume" min="0" max="100" value="50">
+          <button type="button" id="fullscreen" hidden>Enter Fullscreen</button>
+          <button type="button" id="projection-play" lang="th" hidden></button>
+          <p id="settings-status" role="status"></p>
+        </div>
+        <button type="button" id="settings-toggle" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel">
+          <span aria-hidden="true">⚙</span>
+        </button>
+      </div>
+      <p id="announcement" class="visually-hidden" role="status"></p>
+      <p id="error" role="alert" hidden></p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "anniversary",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite --config scripts/vite.config.js",
+    "build": "vite build --config scripts/vite.config.js",
+    "preview": "vite preview --config scripts/vite.config.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

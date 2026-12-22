@@ -1,0 +1,52 @@
+{
+  "title": "Our Time Together",
+  "start": "แตะหน้าจอ",
+  "orientation": "หมุนหน้าจอเป็นแนวนอน",
+  "graphicsError": "เปิดฉากไม่ได้ ลองโหลดหน้าอีกครั้ง",
+  "notificationApp": "Instagram",
+  "lamp": "โคมไฟ",
+  "notificationLabel": "มีการแจ้งเตือนบนโทรศัพท์",
+  "introduction": "ของทุกอย่างบนโต๊ะมีเรื่องราวของเค้ากับอ้วน>_<",
+  "memories": {
+    "instagram": { "object": "โทรศัพท์" },
+    "valentine": { "object": "ช็อกโกแลต", "tip": "กดเล่นวิดีโอ" },
+    "cinema": { "object": "กล่องป๊อปคอร์น" },
+    "suan-somdet": { "object": "กล้องดิจิทัล" },
+    "polaroid": { "object": "กล้องโพลารอยด์" },
+    "photobooth": { "object": "แถบรูปและกระดาษพับ" },
+    "projector": { "object": "โปรเจกเตอร์" },
+    "letter": { "object": "จดหมาย" }
+  },
+  "viewer": {
+    "previous": "ก่อนหน้า",
+    "next": "ถัดไป",
+    "screenshot": "ภาพแชต Instagram",
+    "popcornPeel": "ลอกมุมป้าย",
+    "popcornFlip": "พลิกป้าย",
+    "popcornRead": "อ่านข้อความบนป้าย",
+    "popcornPhotoShown": "เผยรูปบนกล่องป๊อปคอร์นแล้ว",
+    "popcornPlaceholder": "พื้นที่สำหรับข้อความของเจ้าของ",
+    "reverse": "พลิกรูปโพลารอยด์",
+    "instantPhoto": "รูปโพลารอยด์",
+    "closePhoto": "ปิดรูป",
+    "inspectStrip": "ดูแถบรูปใกล้ ๆ",
+    "extractStrip": "ดึงแถบรูป",
+    "extractNote": "ดึงกระดาษพับ",
+    "openNote": "เปิดอ่านกระดาษ",
+    "cameraVideo": "วิดีโอสวนสมเด็จในจอกล้องดิจิทัล",
+    "playCameraVideo": "เล่นวิดีโอ",
+    "strip": "แถบรูปจากตู้ถ่ายรูป",
+    "mediaError": "เปิดสื่อนี้ไม่ได้ ลองกลับไปที่โต๊ะแล้วเปิดอีกครั้ง",
+    "sceneLoading": "กำลังเตรียมสื่อ...",
+    "sceneRetry": "เปิดสื่อไม่ได้ ลองเลือกอีกครั้ง"
+  },
+  "finale": {
+    "notification": "โทรศัพท์มีข้อความใหม่ กดที่โทรศัพท์เพื่ออ่าน",
+    "phoneLabel": "ข้อความใหม่",
+    "hint": "ลองมองไปดูที่มุมโต๊ะสิ",
+    "play": "เล่นวิดีโอ",
+    "error": "เปิดวิดีโอไม่ได้ ลองเปิดโปรเจกเตอร์อีกครั้ง",
+    "playInSettings": "เปิด Settings แล้วเลือก เล่นวิดีโอ เพื่อเริ่มฉาย",
+    "letterFallback": "พื้นที่สำหรับจดหมายจากเจ้าของ"
+  }
+}
