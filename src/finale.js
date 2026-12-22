@@ -97,7 +97,9 @@ export function createFinale({ story, scene, clock, audio, reduceMotion, config,
       showProblem();
       return;
     }
-    film = makeVideo(assets.location(config.projector.video), view, false, { completeOnPlay: false, exclusive: true });
+    film = makeVideo(assets.location(config.projector.video), view, false, {
+      original: assets.original(config.projector.video), completeOnPlay: false, exclusive: true
+    });
     film.className = 'projection-film';
     film.inert = true;
     film.disableRemotePlayback = true;

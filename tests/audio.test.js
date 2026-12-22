@@ -71,7 +71,7 @@ test('audio distinguishes background ducking, projector isolation, and letter re
       else globalThis[key] = value;
     }
   });
-  const audio = createPreviewAudio({ sources: { ambience: 'room.wav', rain: 'rain.wav', music: 'music.wav',
+  const audio = createPreviewAudio({ initialVolume: 0.5, sources: { ambience: 'room.wav', rain: 'rain.wav', music: 'music.wav',
     notification: 'instagram.mp3' } });
   audio.startMusic();
   const song = tracks.get('music.wav');

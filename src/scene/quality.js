@@ -4,8 +4,9 @@ export const qualityTiers = Object.freeze({
   low: Object.freeze({ ratio: 0.75, shadow: 256, focusSamples: 5, rainDetail: 0, rainFps: 10 })
 });
 
-export function createAdaptiveQuality(apply) {
+export function createAdaptiveQuality(apply, autoCeiling = 'high') {
   const order = Object.keys(qualityTiers);
+  const fastest = order.indexOf(autoCeiling);
   let selection = 'auto';
   let tier = 0;
   let previous;
@@ -15,7 +16,7 @@ export function createAdaptiveQuality(apply) {
 
   function set(mode) {
     selection = mode;
-    tier = mode === 'auto' ? 0 : Math.max(0, order.indexOf(mode));
+    tier = mode === 'auto' ? fastest : Math.max(0, order.indexOf(mode));
     previous = undefined;
     switchedAt = -Infinity;
     fastWindows = 0;
@@ -35,7 +36,7 @@ export function createAdaptiveQuality(apply) {
     frames = [];
     fastWindows = p75 < 18 ? fastWindows + 1 : 0;
     if (now - switchedAt < 6500) return;
-    const next = p75 > 28 ? Math.min(tier + 1, 2) : fastWindows >= 2 ? Math.max(0, tier - 1) : tier;
+    const next = p75 > 28 ? Math.min(tier + 1, 2) : fastWindows >= 2 ? Math.max(fastest, tier - 1) : tier;
     if (next === tier) return;
     tier = next;
     fastWindows = 0;

@@ -16,7 +16,7 @@ export function pauseWhenHidden(media, signal) {
   document.addEventListener('visibilitychange', update, { signal });
 }
 
-export function createPreviewAudio({ initialVolume = 0.5, sources = {} } = {}) {
+export function createPreviewAudio({ initialVolume = 1, sources = {} } = {}) {
   let context;
   let master;
   let mix;
@@ -156,7 +156,7 @@ export function createPreviewAudio({ initialVolume = 0.5, sources = {} } = {}) {
         const samples = paper.getChannelData(0);
         for (let i = 0; i < samples.length; i++) samples[i] = 2 * Math.random() - 1;
       }
-      if (context.state === 'suspended') context.resume().catch(() => {});
+      if (context.state === 'suspended' || context.state === 'interrupted') context.resume().catch(() => {});
       if (music && fallback.has(music) && typeof context.createMediaElementSource === 'function') {
         fallback.delete(music);
         music.muted = false;
@@ -169,12 +169,14 @@ export function createPreviewAudio({ initialVolume = 0.5, sources = {} } = {}) {
   }
 
   function startMusic() {
-    if (!sources.music || music || musicLevel === 0) return;
-    music = new window.Audio(sources.music);
-    music.loop = true;
-    routeMedia(music, 'music');
-    pauseWhenHidden(music);
-    playMusic();
+    if (!sources.music || musicLevel === 0) return Promise.resolve();
+    if (!music) {
+      music = new window.Audio(sources.music);
+      music.loop = true;
+      routeMedia(music, 'music');
+      pauseWhenHidden(music);
+    }
+    return playMusic();
   }
 
   function playMusic() {
@@ -183,14 +185,16 @@ export function createPreviewAudio({ initialVolume = 0.5, sources = {} } = {}) {
     musicGesture = gesture;
     const { signal } = gesture;
     function play(event) {
-      if (document.hidden || signal.aborted) return;
+      if (document.hidden || signal.aborted) return Promise.resolve();
       if (event && event.type !== 'visibilitychange') unlock();
-      music.play().then(() => gesture.abort(), () => {});
+      const attempt = music.play();
+      attempt.then(() => gesture.abort(), () => {});
+      return attempt;
     }
     for (const event of ['pointerup', 'click', 'keydown', 'visibilitychange']) {
       document.addEventListener(event, play, { signal, capture: true });
     }
-    play();
+    return play();
   }
 
   function setMusic(source) {
@@ -218,7 +222,7 @@ export function createPreviewAudio({ initialVolume = 0.5, sources = {} } = {}) {
   function startBackground() {
     if (backgroundStarted) return;
     backgroundStarted = true;
-    startMusic();
+    if (!music) startMusic();
     for (const name of ['ambience', 'rain']) {
       if (!sources[name]) continue;
       const track = new window.Audio(sources[name]);

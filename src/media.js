@@ -3,13 +3,18 @@ import { memoryFont } from './typography.js';
 import { COMPACT_LCD } from './scene/dimensions.js';
 import { pauseWhenHidden } from './audio.js';
 
-export function makeVideo(url, view, controls, { completeOnPlay = true, exclusive = false, audibleAfter, canDuck } = {}) {
+export function makeVideo(url, view, controls, {
+  original, completeOnPlay = true, exclusive = false, audibleAfter, canDuck
+} = {}) {
   const video = document.createElement('video');
   video.playsInline = true;
+  video.setAttribute('playsinline', '');
   video.controls = controls;
   video.preload = 'auto';
   video.disablePictureInPicture = true;
   let retry;
+  let metadataTimeout;
+  let canStream = original && url.startsWith('blob:');
   let resumable = false;
   let recovering = false;
   let attempts = 0;
@@ -24,6 +29,7 @@ export function makeVideo(url, view, controls, { completeOnPlay = true, exclusiv
     if (!recovering) position = video.currentTime;
   }, { signal: view.signal });
   video.addEventListener('loadedmetadata', () => {
+    clearTimeout(metadataTimeout);
     if (recovering && position > 0) video.currentTime = Math.min(position, video.duration || position);
   }, { signal: view.signal });
   video.addEventListener('loadeddata', () => {
@@ -37,7 +43,19 @@ export function makeVideo(url, view, controls, { completeOnPlay = true, exclusiv
     attempts++;
     video.load();
   }
+  function useOriginal() {
+    if (!canStream || view.signal.aborted) return false;
+    canStream = false;
+    clearTimeout(metadataTimeout);
+    const shouldPlay = !video.paused;
+    video.src = original;
+    if (shouldPlay) video.play().catch(() => {
+      if (!view.signal.aborted) video.controls = true;
+    });
+    return true;
+  }
   video.addEventListener('error', () => {
+    if (useOriginal()) return;
     const recoverable = video.error?.code === 2 || !navigator.onLine;
     if (recoverable && (!navigator.onLine || attempts < 2)) {
       recovering = true;
@@ -73,9 +91,11 @@ export function makeVideo(url, view, controls, { completeOnPlay = true, exclusiv
   }
   pauseWhenHidden(video, view.signal);
   video.src = url;
+  if (canStream) metadataTimeout = setTimeout(useOriginal, 3000);
   const unroute = view.routeMedia(video, exclusive ? 'final' : 'scene', undefined, audibleAfter);
   view.cleanup(() => {
     clearTimeout(retry);
+    clearTimeout(metadataTimeout);
     view.setLoading?.(false);
     if (import.meta.env.DEV && video.getVideoPlaybackQuality) {
       const quality = video.getVideoPlaybackQuality();
@@ -104,12 +124,16 @@ export function containVideo(width, height, aspect) {
 
 export function refreshVideoFrames(video, view) {
   let frame;
+  let lastTime = -1;
   const canScheduleVideo = typeof video.requestVideoFrameCallback === 'function';
 
   function drawFrame() {
     frame = undefined;
     if (view.signal.aborted || document.hidden) return;
-    view.draw();
+    if (canScheduleVideo || video.currentTime !== lastTime) {
+      lastTime = video.currentTime;
+      view.draw();
+    }
     if (!video.paused && !video.ended) {
       frame = canScheduleVideo ? video.requestVideoFrameCallback(drawFrame) : requestAnimationFrame(drawFrame);
     }
@@ -178,7 +202,8 @@ export function showCompactVideo(view, content, label, arrival, playLabel) {
   let arrived = false;
   let playButton;
   const video = makeVideo(view.url(content.video), view, false, {
-    completeOnPlay: false, audibleAfter: arrival, canDuck: () => arrived
+    original: view.originalUrl?.(content.video), completeOnPlay: false,
+    audibleAfter: arrival, canDuck: () => arrived
   });
   video.className = 'compact-source';
   video.setAttribute('aria-label', label);

@@ -6,10 +6,10 @@ export function readSettings(storage) {
     const saved = JSON.parse((storage || globalThis.localStorage).getItem(storageKey));
     return {
       quality: modes.includes(saved?.quality) ? saved.quality : 'auto',
-      volume: Number.isFinite(saved?.volume) ? Math.max(0, Math.min(100, saved.volume)) : 50
+      volume: Number.isFinite(saved?.volume) ? Math.max(0, Math.min(100, saved.volume)) : 100
     };
   } catch {
-    return { quality: 'auto', volume: 50 };
+    return { quality: 'auto', volume: 100 };
   }
 }
 

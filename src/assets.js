@@ -16,33 +16,28 @@ export async function fetchAvailable(path, options) {
 export function createAssets(config) {
   const items = {
     instagram: config.instagram.screenshots.map((path) => [path, 'image']),
-    valentine: [[config.valentine.video, 'stream']],
+    valentine: [[config.valentine.video, 'video']],
     cinema: [[config.cinema?.photo, 'image']],
-    'suan-somdet': [[config.suanSomdet.video, 'stream']],
+    'suan-somdet': [[config.suanSomdet.video, 'video']],
     polaroid: [[config.polaroid.photo, 'image']],
     photobooth: [[config.photobooth.strip, 'image']],
-    projector: [[config.projector?.video, 'stream']]
+    projector: [[config.projector?.video, 'video']]
   };
   const completed = new Map();
   const active = new Map();
   const absolute = (path) => new URL(path, document.baseURI).href;
 
-  function load(path, type) {
+  function load(path) {
     if (!path || completed.has(path)) return Promise.resolve();
     if (!active.has(path)) {
       const request = (async () => {
-        if (type === 'image') {
-          // Include the response body in the retry so a disconnected download can restart.
-          const blob = await networkRequest(async () => {
-            const response = await fetch(absolute(path), { cache: 'no-store' });
-            if (!response.ok) throw new AssetError(response.status);
-            return response.blob();
-          });
-          completed.set(path, URL.createObjectURL(blob));
-        } else {
-          await fetchAvailable(absolute(path), { method: 'HEAD' });
-          completed.set(path, absolute(path));
-        }
+        // Include the body in the retry and keep a local URL for later playback.
+        const blob = await networkRequest(async () => {
+          const response = await fetch(absolute(path));
+          if (!response.ok) throw new AssetError(response.status);
+          return response.blob();
+        });
+        completed.set(path, URL.createObjectURL(blob));
       })().finally(() => active.delete(path));
       active.set(path, request);
     }
@@ -53,15 +48,19 @@ export function createAssets(config) {
     return items[memory] ?? [];
   }
 
-  async function warm() {
-    const backlog = Object.values(items).flat().filter(([path]) => path);
+  async function warm(type, progress = () => {}) {
+    const backlog = Object.values(items).flat().filter(([path, kind]) => path && kind === type);
+    const total = backlog.length;
+    let finished = 0;
     async function worker() {
       while (backlog.length) {
-        const [path, type] = backlog.shift();
+        const [path] = backlog.shift();
         try {
-          await load(path, type);
+          await load(path);
         } catch {
-          // Opening the memory can retry a failed preload.
+          // The viewer can fall back to the original URL.
+        } finally {
+          progress(++finished / total);
         }
       }
     }
@@ -71,9 +70,10 @@ export function createAssets(config) {
   return {
     ready: (memory) => entries(memory).every(([path]) => !path || completed.has(path)),
     location: (path) => completed.get(path) ?? absolute(path),
-    prepare: (memory) => Promise.all(entries(memory).map(([path, type]) => load(path, type))),
-    image: (path) => load(path, 'image'),
-    first: () => load(config.instagram.screenshots[0], 'image'),
+    original: absolute,
+    prepare: (memory) => Promise.all(entries(memory).map(([path]) => load(path))),
+    image: load,
+    first: () => load(config.instagram.screenshots[0]),
     warm
   };
 }

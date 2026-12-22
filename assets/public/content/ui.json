@@ -1,6 +1,6 @@
 {
   "title": "Our Time Together",
-  "start": "แตะหน้าจอ",
+  "start": "Tap to start",
   "orientation": "หมุนหน้าจอเป็นแนวนอน",
   "graphicsError": "เปิดฉากไม่ได้ ลองโหลดหน้าอีกครั้ง",
   "notificationApp": "Instagram",
@@ -27,8 +27,7 @@
     "popcornPhotoShown": "เผยรูปบนกล่องป๊อปคอร์นแล้ว",
     "popcornPlaceholder": "พื้นที่สำหรับข้อความของเจ้าของ",
     "reverse": "พลิกรูปโพลารอยด์",
-    "instantPhoto": "รูปโพลารอยด์",
-    "closePhoto": "ปิดรูป",
+    "closePhoto": "วางรูปลง",
     "inspectStrip": "ดูแถบรูปใกล้ ๆ",
     "extractStrip": "ดึงแถบรูป",
     "extractNote": "ดึงกระดาษพับ",
@@ -37,7 +36,7 @@
     "playCameraVideo": "เล่นวิดีโอ",
     "strip": "แถบรูปจากตู้ถ่ายรูป",
     "mediaError": "เปิดสื่อนี้ไม่ได้ ลองกลับไปที่โต๊ะแล้วเปิดอีกครั้ง",
-    "sceneLoading": "กำลังเตรียมสื่อ...",
+    "sceneLoading": "รอแปปนึงน้าา",
     "sceneRetry": "เปิดสื่อไม่ได้ ลองเลือกอีกครั้ง"
   },
   "finale": {

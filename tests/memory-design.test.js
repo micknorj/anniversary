@@ -167,33 +167,46 @@ test('landscape and portrait videos fit the LCD without changing their aspect ra
   }
 });
 
-test('the Polaroid ejects the full original image on a single surface and can place it on the desk', async (t) => {
+test('the Polaroid moves out of its slot and flips the physical card to show centered writing', async (t) => {
   const texture = new Texture({ width: 354, height: 560 });
   t.mock.method(TextureLoader.prototype, 'loadAsync', async () => texture);
   const camera = instantCamera(new Scene());
   const childrenBeforePrint = camera.children.length;
   const durations = [];
-  let place;
+  const commands = new Map();
+  const cleanups = [];
+  const completed = [];
+  const ink = [];
+  const context = { fillRect() {}, measureText: () => ({ width: 20 }),
+    fillText(...args) { ink.push([this.textAlign, this.textBaseline, ...args]); } };
+  const document = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => context, setAttribute() {} }) };
+  t.after(() => {
+    if (document === undefined) delete globalThis.document;
+    else globalThis.document = document;
+  });
   await createInstantPhoto()({
     signal: new AbortController().signal,
     url: (path) => path,
     prop: () => camera,
-    cleanup() {},
+    cleanup: (cleanup) => cleanups.push(cleanup),
+    panel: { append() {} },
+    complete: (action) => completed.push(action),
+    bindPart(part, label, action) {
+      commands.set(part, action);
+      return { setAttribute() {} };
+    },
     effect() {},
     reduceMotion: false,
     async animate(duration, draw) {
       durations.push(duration);
       draw(1);
       return true;
-    },
-    async wait(duration) {
-      durations.push(duration);
-      return true;
     }
-  }, { photo: '/print.jpg' }, (placePhoto) => { place = placePhoto; });
+  }, { photo: '/print.jpg', message: 'A memory' }, { reverse: 'Flip' });
 
   const [print] = camera.children.slice(childrenBeforePrint);
-  assert.equal(print.children.length, 1);
+  assert.equal(print.children.length, 2);
   const [face] = print.children;
   const { width, height } = face.geometry.parameters;
   assert.ok(Math.abs(width / height - 354 / 560) < 1e-12);
@@ -201,9 +214,13 @@ test('the Polaroid ejects the full original image on a single surface and can pl
   assert.equal(face.material.map, texture);
   assert.equal(face.material.toneMapped, false);
   assert.equal(face.material.color.getHex(), 0xffffff);
-  assert.ok(Math.abs(print.position.y - height / 2 - INSTANT_SLOT.y - 0.001) < 1e-12);
-  assert.deepEqual(durations, [320, 1170, 1700]);
-  assert.ok(await place());
+  assert.ok(print.position.z > INSTANT_SLOT.z);
+  assert.deepEqual(durations, [320, 1170, 750]);
+  await commands.get('inspect')();
+  assert.ok(print.rotation.y > Math.PI);
+  assert.deepEqual(completed, ['reverse']);
+  assert.deepEqual(ink, [['center', 'middle', 'A memory', 384, Math.round(768 * height / width) / 2, 670]]);
+  cleanups.reverse().forEach((cleanup) => cleanup());
   assert.equal(print.rotation.x, 0);
   assert.ok(Math.abs(print.position.y - 0.0015) < 1e-12);
 });

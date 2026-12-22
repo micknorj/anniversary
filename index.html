@@ -15,7 +15,7 @@
       <div id="memory-controls" hidden>
         <div id="memory-actions"></div>
       </div>
-      <button id="start" type="button" hidden></button>
+      <button id="start" type="button" lang="en" hidden></button>
       <p id="orientation" role="status" hidden></p>
       <p id="introduction" role="status"></p>
       <p id="projector-hint" role="status" hidden></p>
@@ -26,8 +26,8 @@
         <h1></h1>
         <p></p>
       </div>
-      <section id="loader" class="entry-overlay" hidden aria-label="กำลังเตรียมเรื่องราว">
-        <p>กำลังเตรียมเรื่องราว...</p>
+      <section id="loader" class="entry-overlay" hidden aria-labelledby="loading-message">
+        <p id="loading-message">รอแปปนึงน้าา</p>
         <output id="load-percent" aria-live="polite">0%</output>
         <button id="retry-load" type="button" hidden>ลองอีกครั้ง</button>
       </section>
@@ -43,9 +43,9 @@
           </select>
           <div class="volume-label">
             <label for="volume">Volume</label>
-            <output id="volume-level" for="volume">50%</output>
+            <output id="volume-level" for="volume">100%</output>
           </div>
-          <input type="range" id="volume" min="0" max="100" value="50">
+          <input type="range" id="volume" min="0" max="100" value="100">
           <button type="button" id="fullscreen" hidden>Enter Fullscreen</button>
           <button type="button" id="projection-play" lang="th" hidden></button>
           <p id="settings-status" role="status"></p>

@@ -90,7 +90,8 @@ function showInstagram(view, content, labels) {
 function showValentine(view, content, arrival) {
   let arrived = false;
   const video = makeVideo(view.url(content.video), view, false, {
-    completeOnPlay: false, audibleAfter: arrival, canDuck: () => arrived && !video.muted
+    original: view.originalUrl(content.video), completeOnPlay: false,
+    audibleAfter: arrival, canDuck: () => arrived && !video.muted
   });
   const card = node('article', 'memory-card valentine-view');
   card.append(video, node('p', 'memory-writing', content.message));
@@ -120,46 +121,6 @@ function showValentine(view, content, arrival) {
   });
 }
 
-function inspectInstantPhoto(view, content, labels, place) {
-  const card = node('article', 'memory-card instant-reader');
-  function turn() {
-    const reverse = flip.getAttribute('aria-pressed') === 'false';
-    flip.setAttribute('aria-pressed', String(reverse));
-    face.setAttribute('aria-pressed', String(reverse));
-    image.setAttribute('aria-hidden', String(reverse));
-    back.setAttribute('aria-hidden', String(!reverse));
-    if (reverse) view.complete('reverse');
-  }
-  const flip = button(labels.reverse, turn, view.signal);
-  flip.setAttribute('aria-pressed', 'false');
-  const image = node('img', 'instant-front');
-  image.alt = labels.instantPhoto;
-  image.src = view.url(content.photo);
-  const back = node('span', 'memory-writing instant-back', content.message);
-  back.setAttribute('aria-hidden', 'true');
-  back.setAttribute('aria-live', 'polite');
-  const face = button('', turn, view.signal);
-  face.className = 'instant-face';
-  face.classList.toggle('instant-reduced', view.reduceMotion);
-  face.setAttribute('aria-label', labels.instantPhoto);
-  face.setAttribute('aria-pressed', 'false');
-  const sides = node('span', 'instant-sides');
-  sides.append(image, back);
-  face.append(sides);
-  const close = button(labels.closePhoto, async () => {
-    flip.disabled = face.disabled = close.disabled = true;
-    card.hidden = true;
-    if (await place()) view.exit();
-  }, view.signal);
-  close.className = 'inline-close';
-  flip.className = 'instant-flip';
-  const controls = node('div', 'instant-actions');
-  controls.append(flip, close);
-  card.append(face, controls);
-  view.panel.append(card);
-  flip.focus({ preventScroll: true });
-}
-
 export function createMemoryViews({ scene, clock, reduceMotion, audio, config, labels, panel, controls, assets, paper, popcorn }) {
   const url = assets.location;
   const showInstantPhoto = createInstantPhoto();
@@ -185,7 +146,7 @@ export function createMemoryViews({ scene, clock, reduceMotion, audio, config, l
     }
 
     const view = {
-      signal, panel, controls, complete, exit, url, reportError, reduceMotion: reduceMotion.matches,
+      signal, panel, controls, complete, exit, url, originalUrl: assets.original, reportError, reduceMotion: reduceMotion.matches,
       setLoading: (loading) => {
         if (signal.aborted && loading) return;
         const indicator = document.querySelector('#scene-load');
@@ -198,7 +159,6 @@ export function createMemoryViews({ scene, clock, reduceMotion, audio, config, l
       cleanup: (dispose) => disposers.push(dispose),
       prop: scene.prop,
       draw: scene.render,
-      wait: (duration) => clock.tween(reduceMotion.matches ? 0 : duration, () => {}, signal),
       animate: (duration, draw) => clock.tween(reduceMotion.matches ? 0 : duration, (progress) => {
         draw(MathUtils.smootherstep(progress, 0, 1));
         scene.render(true);
@@ -225,7 +185,7 @@ export function createMemoryViews({ scene, clock, reduceMotion, audio, config, l
           showCompactVideo(view, config.suanSomdet, labels.cameraVideo, arrival, labels.playCameraVideo);
           break;
         case 'polaroid':
-          showInstantPhoto(view, config.polaroid, (place) => inspectInstantPhoto(view, config.polaroid, labels, place))
+          showInstantPhoto(view, config.polaroid, labels)
             .catch(reportError);
           break;
         case 'photobooth':
@@ -242,12 +202,6 @@ export function createMemoryViews({ scene, clock, reduceMotion, audio, config, l
       busy: () => interaction?.isBusy(),
       hasPart: (part) => parts.has(part),
       select: (part) => parts.get(part)?.(),
-      collapse() {
-        const close = panel.querySelector('.inline-close');
-        if (!close) return false;
-        close.click();
-        return true;
-      },
       focus() {
         (panel.querySelector('video[controls], .instagram-scroll') || panel).focus({ preventScroll: true });
       },

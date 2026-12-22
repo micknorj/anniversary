@@ -112,7 +112,9 @@ function createNotification(phone, appName) {
 }
 
 export function mountDesk(viewport, clock, reduceMotion, appName, onDraw, initialQuality) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const webkit = /AppleWebKit/i.test(navigator.userAgent)
+    && (!/Chrome|Chromium|Edg|OPR/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1);
+  const renderer = new THREE.WebGLRenderer({ antialias: !webkit, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.16;
   renderer.shadowMap.enabled = true;
@@ -137,7 +139,7 @@ export function mountDesk(viewport, clock, reduceMotion, appName, onDraw, initia
   const notification = createNotification(memories.get('instagram').object, appName);
 
   const camera = new THREE.PerspectiveCamera(39, 1, 0.04, 16);
-  const focus = createFocus(renderer, scene, camera);
+  const focus = renderer.extensions.has('EXT_color_buffer_float') ? createFocus(renderer, scene, camera) : null;
   const motion = createCameraMotion(camera, clock, render, reduceMotion);
   const ray = new THREE.Raycaster();
   const cursor = new THREE.Vector2();
@@ -147,7 +149,7 @@ export function mountDesk(viewport, clock, reduceMotion, appName, onDraw, initia
   let pendingQuality;
   let previousMotionTime;
   let profileFrames = 0;
-  const quality = createAdaptiveQuality((tier) => { pendingQuality = tier; });
+  const quality = createAdaptiveQuality((tier) => { pendingQuality = tier; }, webkit ? 'medium' : 'high');
   const rainFrustum = new THREE.Frustum();
   const rainView = new THREE.Matrix4();
   let rainStarted = false;
@@ -224,7 +226,7 @@ export function mountDesk(viewport, clock, reduceMotion, appName, onDraw, initia
     const { distance, strength } = motion.update();
     if (rainOnly) renderer.shadowMap.autoUpdate = false;
     try {
-      if (strength > 0.02) focus.render(distance, strength);
+      if (focus && strength > 0.02 && (!webkit || currentTier === 'high')) focus.render(distance, strength);
       else renderer.render(scene, camera);
     } finally {
       if (rainOnly) renderer.shadowMap.autoUpdate = true;
@@ -269,8 +271,8 @@ export function mountDesk(viewport, clock, reduceMotion, appName, onDraw, initia
     const ratio = Math.min(window.devicePixelRatio || 1, tier.ratio);
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
-    focus.setQuality(ratio, tier.focusSamples);
-    focus.resize(width, height);
+    focus?.setQuality(ratio, tier.focusSamples);
+    focus?.resize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   }

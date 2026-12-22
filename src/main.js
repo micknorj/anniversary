@@ -81,6 +81,8 @@ async function initialize() {
   let introPending = false;
   let cancelIntro;
   let ready = false;
+  let needsTap = false;
+  let tryingAutoplay = false;
   let pendingMemory = false;
   let endingTap;
   const settings = createSettings(settingsRoot, preferences, (name, value) => {
@@ -125,11 +127,11 @@ async function initialize() {
   const config = await essential(async () =>
     (await fetchAvailable(new URL('content/memories.json', document.baseURI))).json(), 67);
   const assets = createAssets(config);
-  await essential(assets.first, 100);
+  await essential(assets.first, 72);
   for (const name of ['ambience', 'rain', 'notification']) {
     if (typeof config.audio?.[name] === 'string') audioSources[name] = assets.location(config.audio[name]);
   }
-  if (typeof config.audio?.music === 'string') audio.setMusic(assets.location(config.audio.music));
+  if (typeof config.audio?.music === 'string') audioSources.music = assets.location(config.audio.music);
   const paper = createPaperInteraction({ scene, story, clock, reduceMotion, audio, assets,
     content: config.photobooth, labels: copy.viewer });
   const popcorn = createPopcornInteraction({ scene, story, assets,
@@ -147,7 +149,20 @@ async function initialize() {
     const needsLandscape = ready && story.phase === 'start' && portraitTouch.matches;
     desk.dataset.mode = needsLandscape ? 'orient' : 'desk';
     orientation.hidden = !needsLandscape;
-    start.hidden = !ready || story.phase !== 'start' || needsLandscape;
+    start.hidden = !ready || story.phase !== 'start' || needsLandscape || !needsTap;
+    if (ready && story.phase === 'start' && !needsLandscape && !needsTap && !tryingAutoplay && !document.hidden) {
+      tryingAutoplay = true;
+      audio.startMusic().then(
+        () => begin(),
+        (cause) => {
+          if (cause.name === 'NotAllowedError') needsTap = true;
+          else begin();
+        }
+      ).finally(() => {
+        tryingAutoplay = false;
+        syncGate();
+      });
+    }
   }
 
   function hideIntro() {
@@ -378,7 +393,7 @@ async function initialize() {
     if (story.phase === 'desk') open(hit?.memory, false, hit?.part);
     else if (story.phase === 'reveal' && story.canOpen(hit?.memory)) open(hit.memory);
     else if (hit?.memory === story.memory && activeView?.hasPart?.(hit.part)) activeView.select(hit.part);
-    else if (hit?.memory !== story.memory && !activeView?.collapse?.()) close();
+    else if (hit?.memory !== story.memory) close();
   });
   viewport.addEventListener('pointermove', (event) => {
     if (story.ending) return;
@@ -401,16 +416,17 @@ async function initialize() {
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || story.ending || story.readingLetter) return;
     if (settings.close(true) || settings.isFullscreen()) return;
-    if (!story.finaleLocked && !activeView?.collapse?.()) close(true);
+    if (!story.finaleLocked) close(true);
   });
 
   portraitTouch.addEventListener('change', syncGate);
-  start.addEventListener('click', (event) => {
+  function begin(event) {
+    if (portraitTouch.matches && !event) return;
     if (!story.start()) return;
     audio.unlock();
+    if (event) audio.startMusic();
     audio.startBackground();
-    settings.enterFullscreen();
-    const keyboard = event.detail === 0;
+    const keyboard = event?.detail === 0;
     syncGate();
     syncButtons();
     clock.after(4000, () => {
@@ -421,9 +437,12 @@ async function initialize() {
       announcement.textContent = copy.notificationLabel;
       if (keyboard) objectButtons.get('instagram').focus({ preventScroll: true });
     });
-  });
+  }
+  start.addEventListener('click', begin);
+  document.addEventListener('visibilitychange', syncGate);
   views.prewarmProps();
-  assets.warm();
+  assets.warm('image');
+  await assets.warm('video', (progress) => { percent.value = `${Math.round(72 + 28 * progress)}%`; });
   desk.dataset.entry = 'ready';
   await clock.tween(reduceMotion.matches ? 0 : 1900, () => {});
   loader.hidden = true;

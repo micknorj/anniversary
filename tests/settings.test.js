@@ -4,10 +4,10 @@ import { readSettings } from '../src/settings.js';
 import { createAdaptiveQuality } from '../src/scene/quality.js';
 
 test('preferences default independently and recover from corrupt values or denied storage', () => {
-  assert.deepEqual(readSettings({ getItem: () => null }), { quality: 'auto', volume: 50 });
+  assert.deepEqual(readSettings({ getItem: () => null }), { quality: 'auto', volume: 100 });
   assert.deepEqual(readSettings({ getItem: () => '{"volume":300,"quality":"low"}' }), { quality: 'low', volume: 100 });
-  assert.deepEqual(readSettings({ getItem: () => 'broken' }), { quality: 'auto', volume: 50 });
-  assert.deepEqual(readSettings({ getItem() { throw new Error('blocked'); } }), { quality: 'auto', volume: 50 });
+  assert.deepEqual(readSettings({ getItem: () => 'broken' }), { quality: 'auto', volume: 100 });
+  assert.deepEqual(readSettings({ getItem() { throw new Error('blocked'); } }), { quality: 'auto', volume: 100 });
 });
 
 test('auto uses motion frames, waits before switching again, and leaves manual modes fixed', () => {
